@@ -9,8 +9,9 @@ const BlogApp = {
   // 主题管理
   theme: {
     init() {
-      const savedTheme = localStorage.getItem('blog-theme') || 'light';
-      this.set(savedTheme);
+      const savedTheme = localStorage.getItem('blog-theme');
+      const preferredTheme = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      this.set(savedTheme || preferredTheme);
 
       const toggleBtn = document.getElementById('theme-toggle');
       if (toggleBtn) {
@@ -33,8 +34,11 @@ const BlogApp = {
     updateIcon(theme) {
       const toggleBtn = document.getElementById('theme-toggle');
       if (!toggleBtn) return;
+      const nextTheme = theme === 'light' ? 'dark' : 'light';
       toggleBtn.innerHTML = theme === 'light' ? '&#9790;' : '&#9728;';
       toggleBtn.title = theme === 'light' ? '切换到深色模式' : '切换到浅色模式';
+      toggleBtn.setAttribute('aria-label', `切换到${nextTheme === 'dark' ? '深色' : '浅色'}模式`);
+      toggleBtn.setAttribute('aria-pressed', String(theme === 'dark'));
     }
   },
 
@@ -91,6 +95,14 @@ const BlogApp = {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}.${month}.${day}`;
+  },
+
+  // 估算阅读时间，仅作为阅读节奏提示，不代表精确时长
+  readingTime(text) {
+    const value = String(text || '').replace(/[`*_>#\-\[\]()/]/g, ' ');
+    const chineseCharacters = (value.match(/[\u3400-\u9fff]/g) || []).length;
+    const latinWords = (value.match(/[A-Za-z0-9]+/g) || []).length;
+    return Math.max(1, Math.ceil(chineseCharacters / 420 + latinWords / 180));
   },
 
   // 预览文本截断：超出长度时以省略号结尾，保证预览卡片整齐
@@ -167,10 +179,56 @@ const BlogApp = {
           (currentPath === 'index.html' && normalizedLinkPath === '') ||
           (isArticlePage && normalizedLinkPath === 'articles.html')) {
         link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
       } else {
         link.classList.remove('active');
+        link.removeAttribute('aria-current');
       }
     });
+  },
+
+  // 给键盘用户提供直达正文的入口
+  initAccessibility() {
+    const main = document.querySelector('main');
+    if (!main) return;
+    if (!main.id) main.id = 'main-content';
+    if (document.querySelector('.skip-link')) return;
+    const skipLink = document.createElement('a');
+    skipLink.className = 'skip-link';
+    skipLink.href = `#${main.id}`;
+    skipLink.textContent = '跳到正文';
+    document.body.prepend(skipLink);
+  },
+
+  // 文章和小记的阅读进度
+  initReadingProgress() {
+    if (!document.body.matches('[data-article-id], [data-note-id]')) return;
+    const progress = document.createElement('div');
+    progress.className = 'reading-progress';
+    progress.setAttribute('role', 'progressbar');
+    progress.setAttribute('aria-label', '阅读进度');
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', '100');
+    const bar = document.createElement('span');
+    progress.appendChild(bar);
+    document.body.prepend(progress);
+
+    let scheduled = false;
+    const update = () => {
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const value = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+      bar.style.transform = `scaleX(${value / 100})`;
+      progress.setAttribute('aria-valuenow', String(Math.round(value)));
+      scheduled = false;
+    };
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    schedule();
   },
 
   // 返回顶部
@@ -314,7 +372,9 @@ const BlogApp = {
   // 通用初始化
   init() {
     this.theme.init();
+    this.initAccessibility();
     this.highlightNav();
+    this.initReadingProgress();
     this.initBackToTop();
     this.analytics.load();
   }

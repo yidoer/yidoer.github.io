@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <filter id="grain" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="3" seed="19" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .11"/></feComponentTransfer>
+    </filter>
+    <filter id="blurNear" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.1"/></filter>
+    <filter id="blurFar" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="mistSoft" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
+    <linearGradient id="mist" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#fff" stop-opacity=".32"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".16"/>
+      <stop offset=".84" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+
+    <g id="leafA">
+      <path d="M0 0C40-26 104-38 166-28C204-22 232-8 248 10C212 20 168 30 116 26C66 22 24 12 0 0Z" fill="currentColor"/>
+      <path d="M4 4C70 2 160 2 244 10" stroke="#eaf5ee" stroke-width="1" opacity=".22"/>
+      <g stroke="#eaf5ee" stroke-width=".45" opacity=".16">
+        <path d="M8 1C70-12 160-14 240 9"/>
+        <path d="M8 3C70-4 160-5 242 10"/>
+        <path d="M8 5C70 6 160 7 242 11"/>
+        <path d="M8 7C70 15 160 17 240 12"/>
+      </g>
+      <path d="M0 0L-12 4" stroke="currentColor" stroke-width="1.4"/>
+    </g>
+    <g id="leafB">
+      <path d="M0 0C34-18 88-26 140-20C172-16 196-6 210 6C180 14 142 22 98 20C56 16 20 8 0 0Z" fill="currentColor"/>
+      <path d="M3 3C60 1 136 1 206 6" stroke="#eaf5ee" stroke-width=".9" opacity=".2"/>
+      <g stroke="#eaf5ee" stroke-width=".4" opacity=".14">
+        <path d="M7 1C60-8 132-9 202 5"/>
+        <path d="M7 3C60-1 132-1 204 6"/>
+        <path d="M7 5C60 6 132 7 204 7"/>
+      </g>
+      <path d="M0 0L-10 3" stroke="currentColor" stroke-width="1.2"/>
+    </g>
+    <g id="leafC">
+      <path d="M0 0C26-14 66-20 104-15C128-12 146-4 158 5C134 11 104 17 72 15C42 12 15 6 0 0Z" fill="currentColor"/>
+      <path d="M3 2C46 0 102 1 154 5" stroke="#eaf5ee" stroke-width=".8" opacity=".18"/>
+      <path d="M0 0L-8 3" stroke="currentColor" stroke-width="1"/>
+    </g>
+
+    <g id="spray">
+      <path d="M0 0C56-32 114-70 172-112" stroke="#4d7a62" stroke-width="1.8"/>
+      <g stroke="#4d7a62" stroke-width="1">
+        <path d="M44-24L50-31M84-52L90-59M124-82L130-89M152-102L158-109"/>
+      </g>
+      <use href="#leafA" color="#315d48" transform="translate(4 -2) rotate(-56) scale(.84)"/>
+      <use href="#leafB" color="#3d6b53" transform="translate(34 -24) rotate(-48) scale(.96)"/>
+      <use href="#leafA" color="#2b5540" transform="translate(66 -48) rotate(-39)"/>
+      <use href="#leafB" color="#315d48" transform="translate(98 -72) rotate(-30) scale(.9)"/>
+      <use href="#leafC" color="#3d6b53" transform="translate(130 -96) rotate(-21) scale(.88)"/>
+      <use href="#leafC" color="#2b5540" transform="translate(58 2) rotate(-15) scale(.82)"/>
+      <use href="#leafB" color="#3d6b53" transform="translate(104 -26) rotate(-6) scale(.76)"/>
+      <use href="#leafC" color="#315d48" transform="translate(148 -58) rotate(3) scale(.68)"/>
+      <use href="#leafC" color="#2b5540" transform="translate(170 -96) rotate(12) scale(.6)"/>
+    </g>
+  <radialGradient id="fadeLL" cx="0" cy="900" r="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fadeUR" cx="1440" cy="0" r="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".78"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="maskLL"><rect width="1440" height="900" fill="url(#fadeLL)"/></mask>
+    <mask id="maskUR"><rect width="1440" height="900" fill="url(#fadeUR)"/></mask>
+  </defs>
+
+  <rect width="1440" height="900" fill="#315d48" opacity=".05" filter="url(#grain)"/>
+  <path d="M-100 -80 L360 -80 L1040 900 L380 900 Z" fill="url(#shaft)" opacity=".4"/>
+
+  <g filter="url(#mistSoft)">
+    <path d="M-120 196C190 158 365 209 598 193S1040 160 1550 202" stroke="url(#mist)" stroke-width="46" opacity=".4"/>
+    <path d="M-100 282C155 257 384 297 616 283S1086 247 1535 285" stroke="url(#mist)" stroke-width="28" opacity=".28"/>
+    <path d="M-130 644C220 600 415 658 684 639S1114 602 1550 648" stroke="url(#mist)" stroke-width="64" opacity=".26"/>
+    <path d="M-110 792C170 756 402 811 665 791S1110 754 1550 801" stroke="url(#mist)" stroke-width="36" opacity=".3"/>
+  </g>
+
+  <!-- shadows softened into the paper, strongest at the corners -->
+  <g opacity=".1" filter="url(#blurFar)">
+    <g transform="translate(-60 906) scale(1.3)"><use href="#spray"/></g>
+    <g transform="translate(1500 -2) rotate(180) scale(1.1)"><use href="#spray"/></g>
+  </g>
+  <g opacity=".15" filter="url(#blurNear)" mask="url(#maskLL)">
+    <g transform="translate(-6 898) scale(1.2)"><use href="#spray"/></g>
+  </g>
+  <g opacity=".13" filter="url(#blurNear)" mask="url(#maskUR)">
+    <g transform="translate(1448 -4) rotate(180) scale(1.04)"><use href="#spray"/></g>
+  </g>
+  <g opacity=".09" filter="url(#blurNear)">
+    <g transform="translate(-14 480) rotate(-12) scale(.56)"><use href="#spray"/></g>
+    <g transform="translate(1452 516) rotate(190) scale(.5)"><use href="#spray"/></g>
+    <g transform="translate(1198 902) rotate(-62) scale(.46)"><use href="#spray"/></g>
+  </g>
+
+  <!-- dry-brush and dust -->
+  <g stroke="#557b68" stroke-linecap="round" opacity=".12">
+    <path d="M-40 664C110 602 244 608 390 658" stroke-width="1.2"/>
+    <path d="M-28 687C120 626 245 637 356 680" stroke-width=".6"/>
+    <path d="M1090 144C1172 103 1258 105 1480 165" stroke-width=".9"/>
+  </g>
+  <g fill="#557b68" opacity=".13">
+    <circle cx="108" cy="604" r="1.6"/><circle cx="161" cy="582" r="1"/><circle cx="221" cy="627" r="1.3"/>
+    <circle cx="1258" cy="288" r="1.5"/><circle cx="1316" cy="313" r="1"/><circle cx="1196" cy="744" r="1.1"/>
+  </g>
+</svg>

@@ -23,8 +23,6 @@ const entries = [
   { loc: '/notes.html', lastmod: noteLatest, changefreq: 'weekly', priority: '0.8' },
   { loc: '/about.html', lastmod: siteLatest, changefreq: 'monthly', priority: '0.5' },
   { loc: '/feed.xml', lastmod: siteLatest, changefreq: 'daily', priority: '0.4' },
-  { loc: '/feed-notes.xml', lastmod: noteLatest, changefreq: 'daily', priority: '0.4' },
-  { loc: '/feed-atom.xml', lastmod: articleLatest, changefreq: 'weekly', priority: '0.4' },
   ...articles.map(item => ({ loc: item.path, lastmod: item.date, changefreq: 'monthly', priority: '0.7' })),
   ...notes.map(item => ({ loc: item.path, lastmod: item.date, changefreq: 'monthly', priority: '0.6' }))
 ];

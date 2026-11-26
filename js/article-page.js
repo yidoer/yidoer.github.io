@@ -29,14 +29,46 @@
   meta.className = 'article-meta';
   const publishedDate = document.createElement('time');
   publishedDate.dateTime = article.date || '';
-  publishedDate.textContent = `📅 ${BlogApp.formatDate(article.date)}`;
+  publishedDate.textContent = `发表于 ${BlogApp.formatDate(article.date)}`;
   const category = document.createElement('span');
-  category.textContent = `📁 ${article.category || '未分类'}`;
+  category.textContent = `分类 ${article.category || '未分类'}`;
   const tags = document.createElement('span');
-  tags.textContent = `🏷️ ${(article.tags || []).join(', ') || '无标签'}`;
-  meta.append(publishedDate, category, tags);
+  tags.textContent = `标签 ${(article.tags || []).join('、') || '无标签'}`;
+  const readingTime = document.createElement('span');
+  readingTime.textContent = `阅读约 ${BlogApp.readingTime(article.content)} 分钟`;
+  meta.append(publishedDate, category, tags, readingTime);
 
-  header.replaceChildren(title, meta);
+  const tools = document.createElement('div');
+  tools.className = 'article-tools';
+  const copyButton = document.createElement('button');
+  copyButton.className = 'article-tool';
+  copyButton.type = 'button';
+  copyButton.textContent = '复制文章链接';
+  copyButton.addEventListener('click', async () => {
+    const originalText = copyButton.textContent;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(window.location.href);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = window.location.href;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        input.remove();
+      }
+      copyButton.textContent = '链接已复制';
+    } catch (_) {
+      copyButton.textContent = '复制失败，请手动复制';
+    }
+    window.setTimeout(() => { copyButton.textContent = originalText; }, 1800);
+  });
+  tools.appendChild(copyButton);
+
+  header.replaceChildren(title, meta, tools);
   content.innerHTML = Markdown.parse(article.content);
   navigation.hidden = false;
 

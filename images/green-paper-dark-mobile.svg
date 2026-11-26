@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" fill="none">
+  <defs>
+    <filter id="grain" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" seed="23"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .085"/></feComponentTransfer>
+    </filter>
+    <filter id="bNear" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.6"/></filter>
+    <filter id="bFar" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="bMist" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="30"/></filter>
+
+    <radialGradient id="fadeBL" cx="0" cy="844" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/><stop offset=".46" stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fadeTR" cx="390" cy="0" r="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/><stop offset=".44" stop-color="#fff" stop-opacity=".66"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="mBL"><rect width="390" height="844" fill="url(#fadeBL)"/></mask>
+    <mask id="mTR"><rect width="390" height="844" fill="url(#fadeTR)"/></mask>
+
+    <path id="lA" d="M0 0C34-21 96-30 146-21C176-16 196-4 208 9C176 18 138 25 96 21C54 17 18 9 0 0Z"/>
+    <path id="lB" d="M0 0C28-16 74-23 112-17C136-13 154-3 164 7C138 14 106 19 74 16C42 12 14 6 0 0Z"/>
+    <g id="fan">
+      <use href="#lA" transform="translate(6 4) rotate(-56) scale(.86)"/>
+      <use href="#lB" transform="translate(34 -14) rotate(-46) scale(.96)"/>
+      <use href="#lA" transform="translate(62 -36) rotate(-37) scale(.98)"/>
+      <use href="#lB" transform="translate(90 -58) rotate(-28) scale(.9)"/>
+      <use href="#lA" transform="translate(116 -80) rotate(-19) scale(.8)"/>
+      <use href="#lB" transform="translate(52 22) rotate(-13) scale(.78)"/>
+      <use href="#lA" transform="translate(94 -2) rotate(-4) scale(.7)"/>
+      <use href="#lB" transform="translate(128 -30) rotate(6) scale(.62)"/>
+    </g>
+  </defs>
+
+  <rect width="390" height="844" fill="#CFEBDC" opacity=".16" filter="url(#grain)"/>
+
+  <!-- 林间薄雾：全柔边，无任何直线 -->
+  <g filter="url(#bMist)">
+    <path d="M-90 168C42 132 96 206 208 176S330 130 480 166" stroke="#9CC9AE" stroke-width="58" opacity=".07"/>
+    <path d="M-90 690C54 656 112 726 226 698S340 660 480 692" stroke="#9CC9AE" stroke-width="72" opacity=".06"/>
+  </g>
+
+  <!-- 失焦的竹影：只有柔边形状，无描边、无叶脉 -->
+  <g mask="url(#mBL)" filter="url(#bFar)" fill="#1B422F">
+    <g transform="translate(-18 860) scale(1.06)"><use href="#fan"/></g>
+  </g>
+  <g mask="url(#mBL)" filter="url(#bNear)" fill="#2A6348">
+    <g transform="translate(-10 856) scale(.94)"><use href="#fan"/></g>
+  </g>
+  <g mask="url(#mTR)" filter="url(#bFar)" fill="#1B422F">
+    <g transform="translate(402 4) rotate(180) scale(.9)"><use href="#fan"/></g>
+  </g>
+  <g mask="url(#mTR)" filter="url(#bNear)" fill="#2A6348">
+    <g transform="translate(398 8) rotate(180) scale(.78)"><use href="#fan"/></g>
+  </g>
+  <g filter="url(#bFar)" fill="#1B422F" opacity=".7">
+    <g transform="translate(-30 430) rotate(-8) scale(.5)"><use href="#fan"/></g>
+  </g>
+
+  <g fill="#CFEBDC">
+    <circle cx="42" cy="664" r=".9" opacity=".12"/><circle cx="84" cy="648" r=".7" opacity=".08"/>
+    <circle cx="124" cy="672" r="1" opacity=".08"/><circle cx="326" cy="158" r=".8" opacity=".1"/>
+    <circle cx="352" cy="176" r=".6" opacity=".07"/>
+  </g>
+</svg>

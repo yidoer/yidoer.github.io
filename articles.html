@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="css/pet.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
   <link rel="canonical" href="https://yidoer.github.io/articles.html">
-  <link rel="alternate" type="application/atom+xml" title="人间浊物 琅上清书 · 文章" href="https://yidoer.github.io/feed-atom.xml">
   <link rel="alternate" type="application/rss+xml" title="人间浊物 琅上清书" href="https://yidoer.github.io/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="文章 - 人间浊物 琅上清书">
@@ -28,6 +27,15 @@
           <li><a href="index.html">首页</a></li>
           <li><a href="notes.html">小记</a></li>
           <li><a href="articles.html">文章</a></li>
+          <li class="nav-search-item">
+            <button class="nav-search-toggle" id="article-search-toggle" type="button" aria-label="搜索文章" aria-expanded="false" aria-controls="article-search-form" title="搜索文章">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4.2 4.2"></path></svg>
+            </button>
+            <form class="nav-search-form" id="article-search-form" role="search" aria-label="搜索文章" hidden>
+              <label class="visually-hidden" for="article-search">搜索标题、摘要、分类、标签或正文</label>
+              <input id="article-search" type="search" placeholder="搜索文章…" autocomplete="off">
+            </form>
+          </li>
           <li><a href="about.html">关于</a></li>
           <li><button class="theme-toggle" id="theme-toggle" title="切换主题" aria-label="切换主题">☾</button></li>
         </ul>
@@ -42,8 +50,7 @@
       </div>
       <p class="page-intro">长篇大论，慎思而著。或叙或议，但求言之有物。</p>
 
-      <!-- 标签筛选 -->
-      <div class="tag-list" id="tag-list" hidden></div>
+      <nav class="tag-list" id="tag-list" aria-label="按标签筛选文章" hidden></nav>
 
       <div class="article-grid" id="articles-list">
         <div class="empty-state">
@@ -88,6 +95,9 @@
 
       const tagList = document.getElementById('tag-list');
       const articlesList = document.getElementById('articles-list');
+      const articleSearch = document.getElementById('article-search');
+      const articleSearchForm = document.getElementById('article-search-form');
+      const articleSearchToggle = document.getElementById('article-search-toggle');
       const pagination = document.getElementById('pagination');
       const prevBtn = document.getElementById('prev-btn');
       const nextBtn = document.getElementById('next-btn');
@@ -99,22 +109,61 @@
 
       if (allTags.size > 0) {
         const tagsHtml = Array.from(allTags).sort()
-          .map(tag => `<span class="tag-item" data-tag="${BlogApp.escapeHtml(tag)}">${BlogApp.escapeHtml(tag)}</span>`)
+          .map(tag => `<button class="tag-item" type="button" aria-pressed="false" data-tag="${BlogApp.escapeHtml(tag)}">${BlogApp.escapeHtml(tag)}</button>`)
           .join('');
-        tagList.innerHTML = `<span class="tag-item active" data-tag="">全部</span>${tagsHtml}`;
+        tagList.innerHTML = `<button class="tag-item active" type="button" aria-pressed="true" data-tag="">全部</button>${tagsHtml}`;
         tagList.hidden = false;
       }
 
+      function applyFilters() {
+        filteredArticles = allArticles.filter(article => {
+          const matchesTag = !currentTag || (article.tags || []).includes(currentTag);
+          const searchableText = [article.title, article.excerpt, article.category, article.content, ...(article.tags || [])]
+            .join(' ')
+            .toLocaleLowerCase();
+          return matchesTag && (!searchQuery || searchableText.includes(searchQuery));
+        });
+      }
+
+      let searchQuery = '';
+      const setSearchOpen = open => {
+        articleSearchForm.hidden = !open;
+        articleSearchToggle.setAttribute('aria-expanded', String(open));
+        articleSearchToggle.classList.toggle('is-open', open);
+        if (open) window.setTimeout(() => articleSearch.focus(), 0);
+      };
+
+      articleSearchToggle.addEventListener('click', () => {
+        setSearchOpen(articleSearchForm.hidden);
+      });
+      articleSearchForm.addEventListener('submit', event => event.preventDefault());
+      articleSearch.addEventListener('input', () => {
+        searchQuery = articleSearch.value.trim().toLocaleLowerCase();
+        currentPage = 1;
+        applyFilters();
+        renderPage();
+      });
+      document.addEventListener('click', event => {
+        if (!articleSearchForm.hidden && !event.target.closest('.nav-search-item')) setSearchOpen(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !articleSearchForm.hidden) {
+          setSearchOpen(false);
+          articleSearchToggle.focus();
+        }
+      });
+
       tagList.addEventListener('click', event => {
-        const item = event.target.closest('.tag-item');
+        const item = event.target.closest('button.tag-item');
         if (!item) return;
-        tagList.querySelectorAll('.tag-item').forEach(t => t.classList.remove('active'));
-        item.classList.add('active');
+        tagList.querySelectorAll('.tag-item').forEach(tag => {
+          const active = tag === item;
+          tag.classList.toggle('active', active);
+          tag.setAttribute('aria-pressed', String(active));
+        });
         currentTag = item.dataset.tag || '';
         currentPage = 1;
-        filteredArticles = currentTag === ''
-          ? [...allArticles]
-          : allArticles.filter(article => (article.tags || []).includes(currentTag));
+        applyFilters();
         renderPage();
       });
 
@@ -123,9 +172,8 @@
         if (currentPage > totalPages) currentPage = totalPages;
         const start = (currentPage - 1) * PAGE_SIZE;
         const pageArticles = filteredArticles.slice(start, start + PAGE_SIZE);
-
         articlesList.innerHTML = pageArticles.length === 0
-          ? BlogApp.emptyStateHtml('📝', currentTag ? '该标签下暂无文章' : '暂无文章')
+          ? BlogApp.emptyStateHtml('📝', searchQuery ? '没有找到匹配的文章' : (currentTag ? '该标签下暂无文章' : '暂无文章'))
           : pageArticles.map((article, index) => BlogApp.articleCardHtml(article, index)).join('');
 
         BlogApp.renderPagination({ totalPages, currentPage, pagination, pageInfo, prevBtn, nextBtn });

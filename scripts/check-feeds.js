@@ -158,61 +158,7 @@ function checkRss(file, expectMin) {
   console.log(`  大小: ${Buffer.byteLength(xml)} bytes`);
 }
 
-function checkAtom(file, expectMin) {
-  console.log(`===== ${file} =====`);
-  const full = path.join(root, file);
-  if (!fs.existsSync(full)) { fail(`${file} 不存在`); return; }
-  const xml = fs.readFileSync(full, 'utf8');
-
-  checkWellFormed(xml, file);
-  if (!/<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom">/.test(xml)) fail(`${file} 根元素不是 Atom feed`);
-
-  for (const field of ['title', 'id', 'updated']) {
-    if (!new RegExp(`<${field}[^>]*>[^<]+</${field}>`).test(xml)) fail(`${file} feed 缺少 ${field}`);
-  }
-  if (!/<link[^>]*rel="self"/.test(xml)) fail(`${file} 缺少 rel=self 链接`);
-  if (!/<author>\s*<name>[^<]+<\/name>\s*<\/author>/.test(xml)) fail(`${file} 缺少 author`);
-
-  const entries = xml.split('<entry>').slice(1).map(block => block.split('</entry>')[0]);
-  console.log(`  条目数: ${entries.length}`);
-  if (entries.length < expectMin) fail(`${file} 条目数少于预期`);
-
-  const dates = [];
-  entries.forEach((entry, i) => {
-    const n = i + 1;
-    for (const field of ['title', 'id', 'published', 'updated']) {
-      if (!pick(entry, new RegExp(`<${field}>([^<]+)</${field}>`))) fail(`${file} 第 ${n} 条缺少 ${field}`);
-    }
-    const link = pick(entry, /<link href="([^"]+)"/);
-    if (!link) fail(`${file} 第 ${n} 条缺少 link`);
-    else if (!link.startsWith(SITE)) fail(`${file} 第 ${n} 条 link 不是本站绝对地址: ${link}`);
-
-    const content = pick(entry, /<content type="html">([\s\S]*?)<\/content>/);
-    if (!content) fail(`${file} 第 ${n} 条缺少 content type=html`);
-    else {
-      const html = decodeEntities(content);
-      if (!/<[a-z]/.test(html)) fail(`${file} 第 ${n} 条 content 不是 HTML`);
-      if (/(?:src|href)="\//.test(html)) fail(`${file} 第 ${n} 条正文含未转绝对地址的相对链接`);
-    }
-
-    const pub = pick(entry, /<published>([^<]+)<\/published>/);
-    if (pub) {
-      const time = new Date(pub);
-      if (Number.isNaN(time.getTime())) fail(`${file} 第 ${n} 条 published 无法解析: ${pub}`);
-      else dates.push(time);
-    }
-  });
-
-  for (let i = 1; i < dates.length; i += 1) {
-    if (dates[i] > dates[i - 1]) fail(`${file} 第 ${i + 1} 条时间晚于上一条，未按倒序排列`);
-  }
-
-  console.log(`  大小: ${Buffer.byteLength(xml)} bytes`);
-}
-
 checkRss('feed.xml', 1);
-checkRss('feed-notes.xml', 1);
-checkAtom('feed-atom.xml', 1);
 
 console.log('');
 console.log(failures === 0 ? '订阅源校验通过。' : `发现 ${failures} 个问题。`);

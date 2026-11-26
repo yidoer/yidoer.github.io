@@ -1,4 +1,77 @@
-# 本次改动逐文件说明
+# 逐文件改动说明
+
+> 本文件分两段：**第一段**是 2026-11-26 这一轮的改动（背景主题重设计 + RSS 收敛 + 清理）；**第二段**起为更早一次改动的历史归档，保留原文。
+
+---
+
+# 一、2026-11-26：背景主题重设计 · RSS 收敛 · 仓库清理
+
+统计口径 `git diff --stat --ignore-cr-at-eol`，基线为上一提交 `40fd618`：**25 个已跟踪文件改动 + 5 个新增资产**，合计 **+288 / −830 行**（行尾差异已排除）。
+
+## 1. 新增：背景主题资产（`images/`）
+
+| 文件 | 大小 | 说明 |
+|---|---|---|
+| `green-paper.svg` | 6.7 KB | **浅色桌面**竹影宣纸。1440×900。真实青山竹叶结构（披针形叶 + 主脉 + 4–5 条平行细脉 + 短叶柄），分近/远两层：近层 `blur 2.1`、远层 `blur 7`，再套左右上角的径向 mask 逐渐淡出，使其"融进纸面"而非贴图；另有洇水痕干刷线与浮尘点。 |
+| `green-paper-mobile.svg` | 3.5 KB | **浅色移动**（390×844）。中央留白扩到 70%，竹影只守左下/右上两角，同样去描边、去叶脉、纯柔边；雾改为纵向柔带。 |
+| `green-paper-dark.svg` | 6.5 KB | **深色桌面**。类推特深色模式的扁平面：近黑墨绿底 `#050C08`，无光团、无塑料高光；竹影为玉色失焦叶团（`#1B422F`/`#2A6348`），`blur 3.6/8` + 角落 mask；纸面只有极淡颗粒点与柔边雾弧。 |
+| `green-paper-dark-mobile.svg` | 3.7 KB | **深色移动**。同上去描边减模糊，叶团更小更靠边，浮尘透明度压到 0.07–0.12。 |
+| `paper-fiber-tile.svg` | 0.7 KB | **240×240 无缝纸纹平铺层**。双层 `feTurbulence`（纤维 + 颗粒）合成灰度，`background-repeat: repeat`，只贡献纸质感，不含任何横线（早期版本的 4 条横路径已删，避免"横格纸"观感）。 |
+
+## 2. 样式（`css/style.css`，+183 行改动）
+
+| 区域 | 改动 |
+|---|---|
+| `:root` 令牌 | 新增 `--paper-art`、`--paper-art-mobile` 两个背景资产变量（浅色指向 light 版）；`--bg` 调为 `#f1f6ee` 宣纸米绿。 |
+| `[data-theme="dark"]` 令牌 | 整组重写为 Twitter 式：`--bg:#050c08`、`--text:#f2f8f4`（正文对比度约 17:1）、`--border:rgba(190,230,205,.14)`、`--glass-border:.16`、`--bg-card:rgba(11,22,16,.86)`（扁平近实心）、`--shadow-card` 改为 1px 硬投影而非大面积柔光；`--paper-art` 指向 dark 版。 |
+| `body::before` | 浅色：中央暖白径向光带（`ellipse 58% 46% at 50% 45%`）+ 124° 斜向柔光，形成"光落纸中央"。深色：改为纯线性墨绿渐变，去掉所有径向光团。 |
+| `body::after` | 承载纸纹层：`var(--paper-art)` cover + `paper-fiber-tile.svg` 240px repeat + 边缘薄雾。深色改为 `mix-blend-mode:normal`、`opacity:1`、`animation:none`（推特式静态扁平）。移动端媒体查询切换到 mobile 资产并单独设置 `background-size`。 |
+| 雾动画 | `@media (prefers-reduced-motion:no-preference)` 下 `mistDrift` 84s 极慢位移；暗色显式禁用。 |
+| `.hero-section::before` | **删除**原 48px 方格网（`content:none`），方格纸质感与宣纸冲突；同时删掉残留的 `[data-theme="dark"]` 覆盖规则。 |
+| 暗色扁平化覆盖 | 新增一组 `[data-theme="dark"]` 规则：导航 `blur(10px)`、卡片 `blur(8px)`（原 18px）、卡片近实心底色、hover 边框 `rgba(accent,.4)`，去掉塑料感。 |
+
+## 3. 功能（+180 行）
+
+| 文件 | 行数 | 说明 |
+|---|---|---|
+| `js/app.js` | +64 | `theme.init()` 增加 `prefers-color-scheme` 跟随（无本地记录时用系统偏好）；`updateIcon` 补 `aria-pressed` 与动态 `aria-label`；新增 `readingTime()` 中文 420 字/分估算；`highlightNav` 补 `aria-current`；新增 `initAccessibility()`（动态插入"跳到正文"跳转链）与 `initReadingProgress()`（文章/小记页顶部进度条，`role="progressbar"` + rAF 节流）。 |
+| `js/article-page.js` | +42 | 元信息由 emoji 前缀改为语义文字（"发表于/分类/标签/阅读约 N 分钟"）；新增"复制文章链接"按钮，`navigator.clipboard` 不可用时回退 `execCommand`，失败有提示文案。 |
+| `articles.html` | +74 | 新增导航内搜索：放大镜按钮 + 下拉表单，支持标题/摘要/分类/标签/正文联合匹配；`aria-expanded`、Esc 关闭、点击外部关闭；标签筛选由 `span` 改为 `<button>` 并维护 `aria-pressed`；`tag-list` 由 `div` 改为 `<nav aria-label>`。 |
+
+## 4. RSS 收敛为单一入口（−219 行）
+
+| 文件 | 行数 | 说明 |
+|---|---|---|
+| `feed-notes.xml` | **删除** | 45 行小记专用 RSS。 |
+| `feed-atom.xml` | **删除** | 59 行文章专用 Atom。 |
+| `scripts/generate-feed.js` | +52 / −102 | 只输出 `feed.xml`（全部文章 + 小记，按时间倒序）；删除 `buildAtom()` 与 `iso8601()`；`outputs` 数组从 3 项收敛为 1 项。 |
+| `scripts/check-feeds.js` | −54 | 删除 `checkAtom()` 整函数与两处调用，只校验 `feed.xml`。 |
+| `scripts/generate-sitemap.js` | −2 | sitemap 中移除两条多余 feed 条目，现共 11 个 URL。 |
+| `sitemap.xml` | −12 | 上条产物重新生成。 |
+| `robots.txt` | −2 | 删除两行多余订阅源注释。 |
+| `PUBLISHING.md` | +6 / −6 | 订阅源表格由 3 行收敛为 1 行；发布流程描述同步为"更新 RSS 订阅源（feed.xml）"。 |
+| 页面与模板（8 个） | 各 −1~−3 | `index.html`、`articles.html`、`notes.html`、`about.html` 及 4 个详情页、`scripts/article-template.html`、`scripts/note-template.html` 中的 `<link rel="alternate">` 与小记 RSS 按钮全部移除，每页只剩 1 条 `feed.xml` 自动发现链接。 |
+
+## 5. 仓库清理（−497 行）
+
+| 文件 | 行数 | 说明 |
+|---|---|---|
+| `temp_check.js` | **删除** | 483 行一次性调试脚本，无任何引用。 |
+| `articles.json`（根目录） | **删除** | 14 行 `data/articles.json` 的历史副本，全仓库无任何页面或脚本读取。官方数据始终是 `data/articles.json`。 |
+
+> 另清理了未跟踪的工具残留：`.playwright-cli/`、`output/` 下的 12 张调试截图（只保留 5 张最终证据图）、`null`、`PowerShell 7.6.6/`、`.agents/`、`.idea/`（均在 `.gitignore` 内，未进入版本库）。
+
+## 6. 本轮校验
+
+- `node scripts/validate-data.js` → 数据校验通过
+- `node scripts/check-feeds.js` → `feed.xml` 6 条 / 9795 bytes，通过
+- `node scripts/check-pages.js` → **15 个页面全 OK**，每页 `rss=1 alternates=1`
+- `git diff --check` → 无空白/冲突标记问题
+- 全仓库检索 `feed-notes|feed-atom` → 0 命中
+
+---
+
+# 二、历史归档：上一次改动逐文件说明
 
 对应提交 `ceef65b`（主要改动）与 `41a28cd`（编辑入口调整），基线为 `origin/main`。
 

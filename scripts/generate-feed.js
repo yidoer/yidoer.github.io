@@ -1,11 +1,9 @@
 /**
- * 生成 RSS 2.0 + Atom 订阅源
+ * 生成 RSS 2.0 订阅源（全站唯一订阅入口）
  * 运行：node scripts/generate-feed.js
  *
  * 输出：
- *   /feed.xml      完整的 RSS 2.0（文章 + 小记，含正文 HTML）
- *   /feed-notes.xml  仅小记
- *   /feed-atom.xml   仅文章（Atom 1.0）
+ *   /feed.xml   完整的 RSS 2.0（文章 + 小记，含正文 HTML）
  *
  * 正文 HTML 由 js/markdown.js 渲染，与网页端完全一致。
  */
@@ -159,40 +157,6 @@ function buildRss(items, { title, description, selfPath, link }) {
   return lines.join('\n');
 }
 
-// ---------- Atom 1.0 ----------
-function buildAtom(items, { title, description, selfPath, link }) {
-  const latest = items.length ? items[0].date : new Date();
-  const lines = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<feed xmlns="http://www.w3.org/2005/Atom">',
-    `  <title>${esc(title)}</title>`,
-    `  <subtitle>${esc(description)}</subtitle>`,
-    `  <link href="${esc(link)}"/>`,
-    `  <link href="${esc(SITE + selfPath)}" rel="self" type="application/atom+xml"/>`,
-    `  <id>${esc(SITE + '/')}</id>`,
-    `  <updated>${iso8601(latest)}</updated>`,
-    `  <author><name>${esc(AUTHOR)}</name></author>`
-  ];
-
-  for (const item of items) {
-    lines.push(
-      '  <entry>',
-      `    <title>${esc(item.title)}</title>`,
-      `    <link href="${esc(item.link)}"/>`,
-      `    <id>${esc(item.guid)}</id>`,
-      `    <published>${iso8601(item.date)}</published>`,
-      `    <updated>${iso8601(item.date)}</updated>`,
-      `    <summary>${esc(item.summary)}</summary>`,
-      `    <content type="html">${esc(absoluteUrls(item.contentHtml))}</content>`,
-      ...item.categories.map(category => `    <category term="${esc(category)}"/>`),
-      '  </entry>'
-    );
-  }
-
-  lines.push('</feed>', '');
-  return lines.join('\n');
-}
-
 // ---------- 组合并输出 ----------
 // 订阅源必须按时间倒序，最新一条在最前面，否则阅读器里顺序是乱的。
 const newestFirst = items => [...items].sort((a, b) => b.date - a.date).slice(0, MAX_ITEMS);
@@ -207,18 +171,6 @@ const outputs = [
     description: SITE_DESC,
     selfPath: '/feed.xml',
     link: `${SITE}/`
-  })],
-  ['feed-notes.xml', buildRss(noteItems, {
-    title: `${SITE_TITLE} · 小记`,
-    description: '片言只语，随感随记。',
-    selfPath: '/feed-notes.xml',
-    link: `${SITE}/notes.html`
-  })],
-  ['feed-atom.xml', buildAtom(articleItems, {
-    title: `${SITE_TITLE} · 文章`,
-    description: '长篇大论，慎思而著。',
-    selfPath: '/feed-atom.xml',
-    link: `${SITE}/articles.html`
   })]
 ];
 
